@@ -13,6 +13,7 @@ import {
   X,
   Save,
   Pencil,
+  Power,
 } from "lucide-react";
 import api from "../services/api";
 import "./Users.css";
@@ -277,6 +278,43 @@ function Users() {
     }
   };
 
+  // ເປີດ ຫຼື ປິດບັນຊີ User
+  const handleToggleUserStatus = async (user) => {
+    const confirmMessage = user.is_active
+      ? isLao
+        ? `ທ່ານຕ້ອງການປິດບັນຊີ ${user.full_name} ຫຼືບໍ່?`
+        : `Are you sure you want to deactivate ${user.full_name}?`
+      : isLao
+        ? `ທ່ານຕ້ອງການເປີດບັນຊີ ${user.full_name} ຫຼືບໍ່?`
+        : `Are you sure you want to activate ${user.full_name}?`;
+
+    if (!window.confirm(confirmMessage)) return;
+
+    try {
+      const response = await api.put(`/users/${user.user_id}/status`);
+
+      if (response.data.success) {
+        setSuccessMessage(
+          response.data.is_active
+            ? isLao
+              ? "ເປີດບັນຊີສຳເລັດແລ້ວ"
+              : "User activated successfully"
+            : isLao
+              ? "ປິດບັນຊີສຳເລັດແລ້ວ"
+              : "User deactivated successfully",
+        );
+
+        await fetchUsers();
+      }
+    } catch (err) {
+      console.error("Toggle user status error:", err);
+      setError(
+        err.response?.data?.message ||
+          (isLao ? "ປ່ຽນສະຖານະບໍ່ສຳເລັດ" : "Unable to change user status"),
+      );
+    }
+  };
+
   // ຄົ້ນຫາ ແລະ Filter
   const filteredUsers = users.filter((user) => {
     const keyword = search.toLowerCase();
@@ -475,6 +513,31 @@ function Users() {
                         >
                           <Pencil size={16} />
                           {isLao ? "ແກ້ໄຂ" : "Edit"}
+                        </button>
+                      )}
+                      {user.role !== "Admin" && (
+                        <button
+                          type="button"
+                          className={`users-status-btn ${user.is_active ? "deactivate" : "activate"}`}
+                          onClick={() => handleToggleUserStatus(user)}
+                          title={
+                            user.is_active
+                              ? isLao
+                                ? "ປິດບັນຊີ"
+                                : "Deactivate"
+                              : isLao
+                                ? "ເປີດບັນຊີ"
+                                : "Activate"
+                          }
+                        >
+                          <Power size={16} />
+                          {user.is_active
+                            ? isLao
+                              ? "ປິດບັນຊີ"
+                              : "Deactivate"
+                            : isLao
+                              ? "ເປີດບັນຊີ"
+                              : "Activate"}
                         </button>
                       )}
                     </td>

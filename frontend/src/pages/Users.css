@@ -596,3 +596,46 @@
 .users-edit-btn:active {
   transform: scale(0.97);
 }
+
+/* ປຸ່ມ Activate / Deactivate User */
+.users-status-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* ປຸ່ມປິດບັນຊີ */
+.users-status-btn.deactivate {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.users-status-btn.deactivate:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* ປຸ່ມເປີດບັນຊີ */
+.users-status-btn.activate {
+  background: #f0fdf4;
+  color: #16a34a;
+  border-color: #bbf7d0;
+}
+
+.users-status-btn.activate:hover {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.users-status-btn:active {
+  transform: scale(0.97);
+}
