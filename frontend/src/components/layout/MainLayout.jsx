@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,7 +11,9 @@ import {
   FileText,
   Settings,
   LogOut,
-  Languages
+  Languages,
+  Menu,
+  X
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import "./MainLayout.css";
@@ -19,9 +22,13 @@ function MainLayout({ children }) {
   const { user, logout } = useAuth();
   const { i18n } = useTranslation();
 
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
   const language = i18n.language;
   const role = user?.role || user?.Role || "User";
   const isAdmin = role === "Admin";
+
+  const closeDrawer = () => setIsDrawerOpen(false);
 
   const menuItems = [
     { path: "/", icon: LayoutDashboard, lo: "ໜ້າຫຼັກ", en: "Dashboard" },
@@ -46,15 +53,38 @@ function MainLayout({ children }) {
 
   return (
     <div className="main-layout">
-      <aside className="main-sidebar">
+
+      {/* ພື້ນຫຼັງສຳລັບ Drawer */}
+      {isDrawerOpen && (
+        <button
+          type="button"
+          className="drawer-overlay"
+          onClick={closeDrawer}
+          aria-label="Close navigation menu"
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`main-sidebar ${isDrawerOpen ? "drawer-open" : ""}`}>
+
         <div className="sidebar-brand">
           <div className="brand-icon">
             <CalendarDays size={25} />
           </div>
+
           <div>
             <h2>Meeting Room</h2>
             <span>Management System</span>
           </div>
+
+          <button
+            type="button"
+            className="drawer-close"
+            onClick={closeDrawer}
+            aria-label="Close menu"
+          >
+            <X size={22} />
+          </button>
         </div>
 
         <div className="sidebar-menu-title">
@@ -70,6 +100,7 @@ function MainLayout({ children }) {
                 key={item.path}
                 to={item.path}
                 end={item.path === "/"}
+                onClick={closeDrawer}
                 className={({ isActive }) =>
                   `sidebar-menu-item ${isActive ? "selected" : ""}`
                 }
@@ -87,21 +118,38 @@ function MainLayout({ children }) {
         </button>
       </aside>
 
+      {/* Main Content */}
       <div className="main-layout-content">
+
         <header className="main-header">
+
+          {/* ປຸ່ມເປີດ Drawer ສຳລັບຈໍນ້ອຍ */}
+          <button
+            type="button"
+            className="mobile-menu-button"
+            onClick={() => setIsDrawerOpen(true)}
+            aria-label="Open navigation menu"
+          >
+            <Menu size={24} />
+          </button>
+
           <div className="main-header-user">
             <div className="user-avatar">
               {(user?.fullName || user?.name || user?.username || "U")
                 .charAt(0).toUpperCase()}
             </div>
+
             <div className="user-info">
-              <strong>{user?.fullName || user?.name || user?.username || "User"}</strong>
+              <strong>
+                {user?.fullName || user?.name || user?.username || "User"}
+              </strong>
               <span>{getRoleName()}</span>
             </div>
           </div>
 
           <div className="dashboard-language">
             <Languages size={18} />
+
             <button
               type="button"
               className={language === "lo" ? "active" : ""}
@@ -109,6 +157,7 @@ function MainLayout({ children }) {
             >
               ລາວ
             </button>
+
             <button
               type="button"
               className={language === "en" ? "active" : ""}
@@ -122,6 +171,7 @@ function MainLayout({ children }) {
         <main className="main-page-content">
           {children}
         </main>
+
       </div>
     </div>
   );
