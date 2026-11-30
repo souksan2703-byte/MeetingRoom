@@ -313,3 +313,335 @@
     flex-direction: column;
   }
 }
+
+/* ================================
+   Report Filters
+================================ */
+
+.reports-filter-section {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.reports-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.reports-filter-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #263b55;
+}
+
+.reports-filter-heading h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.reports-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dce4ed;
+  background: #ffffff;
+  color: #52657b;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reports-reset-button:hover {
+  background: #f1f5f9;
+  border-color: #b9c7d6;
+  color: #263b55;
+}
+
+.reports-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.reports-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reports-filter-group label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reports-filter-group input,
+.reports-filter-group select {
+  width: 100%;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce4ed;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263b55;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reports-filter-group input:focus,
+.reports-filter-group select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+}
+
+/* ຂໍ້ຄວາມບໍ່ພົບຂໍ້ມູນ */
+.reports-table-container .reports-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 150px;
+  color: #64748b;
+}
+
+.reports-table-container .reports-message p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media (max-width: 1100px) {
+  .reports-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .reports-filter-section {
+    padding: 17px;
+  }
+
+  .reports-filter-heading {
+    align-items: flex-start;
+  }
+
+  .reports-filter-heading h2 {
+    font-size: 15px;
+  }
+
+  .reports-filter-grid {
+    gap: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reports-filter-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reports-reset-button {
+    width: 100%;
+  }
+
+  .reports-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ກ່ອງຄວບຄຸມປຸ່ມດາວໂຫຼດ */
+.reports-download-wrapper {
+  position: relative;
+}
+
+/* ເມນູດາວໂຫຼດ */
+.reports-download-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: downloadMenuFade 0.18s ease;
+}
+
+/* ປຸ່ມແຕ່ລະລາຍການ */
+.reports-download-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #374151;
+  font-size: 14px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reports-download-menu button:hover {
+  background: #f3f4f6;
+  color: #2563eb;
+}
+
+.reports-download-menu button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Animation ເວລາເປີດເມນູ */
+@keyframes downloadMenuFade {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive ສຳລັບໜ້າຈໍນ້ອຍ */
+@media (max-width: 576px) {
+  .reports-download-menu {
+    right: 0;
+    min-width: 200px;
+  }
+}
+
+/* ================================
+   PDF / Print Report
+================================ */
+
+/* ເຊື່ອງຫົວລາຍງານໃນໜ້າປົກກະຕິ */
+.reports-print-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* ເຊື່ອງສ່ວນທີ່ບໍ່ຈຳເປັນ */
+  .reports-heading,
+  .reports-filter-section,
+  .reports-summary,
+  .reports-overview,
+  .reports-section-heading {
+    display: none !important;
+  }
+
+  /* ກຳນົດພື້ນທີ່ລາຍງານ */
+  .reports-page,
+  .reports-section {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  /* ຫົວລາຍງານ */
+  .reports-print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 22px;
+    color: #000000 !important;
+  }
+
+  .reports-print-header h1 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .reports-print-header p {
+    margin: 5px 0;
+    font-size: 12px;
+  }
+
+  /* ຕາຕະລາງ */
+  .reports-table-container {
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .reports-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  .reports-table th,
+  .reports-table td {
+    padding: 8px 6px !important;
+    color: #000000 !important;
+    border: 1px solid #999999 !important;
+    white-space: normal !important;
+    font-size: 10px !important;
+  }
+
+  .reports-table th {
+    background: #eeeeee !important;
+    font-weight: 700 !important;
+  }
+
+  .reports-table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-status {
+    color: #000000 !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  /* ບໍ່ສະແດງເງົາ ແລະ ສີພື້ນຫຼັງ */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}

@@ -9,6 +9,7 @@ import Bookings from "./pages/Bookings";
 import MainLayout from "./components/layout/MainLayout";
 import Rooms from "./pages/Rooms";
 import Notifications from "./pages/Notifications";
+import Reports from "./pages/Reports";
 
 // ກວດສອບການ Login ແລະສະແດງ Layout ຮ່ວມກັນ
 function ProtectedLayout() {
@@ -47,6 +48,7 @@ function App() {
         <Route path="/rooms" element={<Rooms />} />
         <Route path="/users" element={<Users />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/reports" element={<Reports />} />
       </Route>
 
       {/* ເສັ້ນທາງທີ່ບໍ່ມີ */}
