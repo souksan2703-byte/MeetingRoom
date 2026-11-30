@@ -5,7 +5,8 @@ const router = express.Router();
 const {
   createUser,
   getUsers,
-  updateUser
+  updateUser,
+  toggleUserStatus
 } = require("../controllers/userController");
 
 const {
@@ -24,5 +25,8 @@ router.post("/", checkRole("Admin"), createUser);
 
 // ແກ້ໄຂຂໍ້ມູນ User
 router.put("/:id", checkRole("Admin"), updateUser);
+
+// ເປີດ ຫຼື ປິດບັນຊີ User
+router.put("/:id/status", checkRole("Admin"), toggleUserStatus);
 
 module.exports = router;

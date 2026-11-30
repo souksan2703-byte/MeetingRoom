@@ -317,3 +317,80 @@ exports.updateUser = async (req, res) => {
     });
   }
 };
+// ຟັງຊັນເປີດ ຫຼື ປິດບັນຊີ User
+exports.toggleUserStatus = async (req, res) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID"
+      });
+    }
+
+    const pool = await getPool();
+
+    // ກວດສອບວ່າ User ມີຢູ່ຫຼືບໍ່
+    const userResult = await pool.request()
+      .input("userId", sql.Int, userId)
+      .query(`
+        SELECT user_id, role_id, is_active
+        FROM Users
+        WHERE user_id = @userId
+      `);
+
+    if (userResult.recordset.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    // ບໍ່ອະນຸຍາດໃຫ້ປ່ຽນສະຖານະ Admin
+    const roleResult = await pool.request()
+      .input("userId", sql.Int, userId)
+      .query(`
+        SELECT r.role_name
+        FROM Users u
+        INNER JOIN Roles r ON u.role_id = r.role_id
+        WHERE u.user_id = @userId
+      `);
+
+    if (roleResult.recordset[0].role_name === "Admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Cannot change Admin account status"
+      });
+    }
+
+    const currentStatus = userResult.recordset[0].is_active;
+    const newStatus = !currentStatus;
+
+    await pool.request()
+      .input("userId", sql.Int, userId)
+      .input("isActive", sql.Bit, newStatus)
+      .query(`
+        UPDATE Users
+        SET is_active = @isActive,
+            updated_at = GETDATE()
+        WHERE user_id = @userId
+      `);
+
+    return res.json({
+      success: true,
+      message: newStatus
+        ? "User activated successfully"
+        : "User deactivated successfully",
+      is_active: newStatus
+    });
+
+  } catch (error) {
+    console.error("Toggle user status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
+};
