@@ -36,6 +36,7 @@ function Users() {
   // ກວດສອບວ່າກຳລັງເພີ່ມ ຫຼື ແກ້ໄຂ User
   const [editingUser, setEditingUser] = useState(null);
 
+  // ຂໍ້ມູນ Form ຜູ້ໃຊ້
   const [formData, setFormData] = useState({
     fullName: "",
     username: "",
@@ -43,7 +44,7 @@ function Users() {
     password: "",
     phone: "",
     department: "",
-    role: "Doctor",
+    userType: "Staff",
   });
 
   // ດຶງລາຍຊື່ Users
@@ -92,7 +93,7 @@ function Users() {
       password: "",
       phone: "",
       department: "",
-      role: "Doctor",
+      userType: "Staff",
     });
 
     setFormError("");
@@ -110,7 +111,7 @@ function Users() {
       password: "",
       phone: user.phone || "",
       department: user.department || "",
-      role: user.role || "Doctor",
+      userType: user.user_type || "Staff",
     });
 
     setFormError("");
@@ -166,7 +167,7 @@ function Users() {
         password: formData.password,
         phone: formData.phone.trim(),
         department: formData.department.trim(),
-        role: formData.role,
+        userType: formData.userType,
       });
 
       if (response.data.success) {
@@ -179,7 +180,7 @@ function Users() {
           password: "",
           phone: "",
           department: "",
-          role: "Doctor",
+          userType: "Staff",
         });
 
         setSuccessMessage(
@@ -246,7 +247,7 @@ function Users() {
         password: formData.password,
         phone: formData.phone.trim(),
         department: formData.department.trim(),
-        role: formData.role,
+        userType: formData.userType,
       });
 
       if (response.data.success) {
@@ -334,17 +335,17 @@ function Users() {
   const activeUsers = users.filter((user) => user.is_active).length;
   const inactiveUsers = totalUsers - activeUsers;
 
+  // Icon ຕາມບົດບາດລະບົບ
   const roleIcon = (role) => {
     if (role === "Admin") return <ShieldCheck size={18} />;
-    if (role === "Doctor") return <Stethoscope size={18} />;
     return <UserRound size={18} />;
   };
 
+  // ຊື່ບົດບາດລະບົບ
   const roleLabel = (role) => {
     if (isLao) {
       if (role === "Admin") return "ຜູ້ດູແລລະບົບ";
-      if (role === "Doctor") return "ທ່ານໝໍ";
-      if (role === "Staff") return "ພະນັກງານ";
+      if (role === "User") return "ຜູ້ໃຊ້ທົ່ວໄປ";
     }
 
     return role;
@@ -428,8 +429,7 @@ function Users() {
         >
           <option value="All">{isLao ? "ທຸກສິດ" : "All Roles"}</option>
           <option value="Admin">Admin</option>
-          <option value="Doctor">Doctor</option>
-          <option value="Staff">Staff</option>
+          <option value="User">User</option>
         </select>
 
         <button
@@ -470,6 +470,7 @@ function Users() {
                   <th>Email</th>
                   <th>{isLao ? "ພະແນກ" : "Department"}</th>
                   <th>{isLao ? "ສິດ" : "Role"}</th>
+                  <th>{isLao ? "ປະເພດບຸກຄະລາກອນ" : "Personnel Type"}</th>
                   <th>{isLao ? "ສະຖານະ" : "Status"}</th>
                   <th>{isLao ? "ຈັດການ" : "Actions"}</th>
                 </tr>
@@ -489,6 +490,17 @@ function Users() {
                         {roleIcon(user.role)}
                         {roleLabel(user.role)}
                       </span>
+                    </td>
+                    <td>
+                      {user.user_type === "Doctor"
+                        ? isLao
+                          ? "ທ່ານໝໍ"
+                          : "Doctor"
+                        : user.user_type === "Staff"
+                          ? isLao
+                            ? "ພະນັກງານ"
+                            : "Staff"
+                          : "-"}
                     </td>
                     <td>
                       <span

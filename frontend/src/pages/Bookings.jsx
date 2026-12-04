@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,7 +7,7 @@ import {
   Clock,
   DoorOpen,
   Users,
-  FileText
+  FileText,
 } from "lucide-react";
 import api from "../services/api";
 import "./Bookings.css";
@@ -42,7 +41,7 @@ function Bookings() {
         err.response?.data?.message ||
           (language === "lo"
             ? "ບໍ່ສາມາດດຶງລາຍການຈອງໄດ້"
-            : "Unable to load bookings")
+            : "Unable to load bookings"),
       );
     } finally {
       setLoading(false);
@@ -60,9 +59,7 @@ function Bookings() {
     const dateText = String(date).slice(0, 10);
     const [year, month, day] = dateText.split("-");
 
-    return year && month && day
-      ? `${day}/${month}/${year}`
-      : "-";
+    return year && month && day ? `${day}/${month}/${year}` : "-";
   };
 
   // ຈັດຮູບແບບເວລາ
@@ -83,7 +80,7 @@ function Bookings() {
     const names = {
       Pending: language === "lo" ? "ລໍຖ້າອະນຸມັດ" : "Pending",
       Approved: language === "lo" ? "ອະນຸມັດແລ້ວ" : "Approved",
-      Rejected: language === "lo" ? "ຖືກປະຕິເສດ" : "Rejected"
+      Rejected: language === "lo" ? "ຖືກປະຕິເສດ" : "Rejected",
     };
 
     return names[status] || status;
@@ -94,9 +91,15 @@ function Bookings() {
     const keyword = search.toLowerCase();
 
     const matchesSearch =
-      String(booking.meeting_title || "").toLowerCase().includes(keyword) ||
-      String(booking.room_name || "").toLowerCase().includes(keyword) ||
-      String(booking.booker_name || "").toLowerCase().includes(keyword);
+      String(booking.meeting_title || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(booking.room_name || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(booking.booker_name || "")
+        .toLowerCase()
+        .includes(keyword);
 
     const matchesStatus =
       statusFilter === "All" || booking.status === statusFilter;
@@ -108,9 +111,7 @@ function Bookings() {
     <div className="bookings-page">
       <div className="bookings-heading">
         <div>
-          <h1>
-            {language === "lo" ? "ຈັດການການຈອງຫ້ອງ" : "Manage Bookings"}
-          </h1>
+          <h1>{language === "lo" ? "ຈັດການການຈອງຫ້ອງ" : "Manage Bookings"}</h1>
           <p>
             {language === "lo"
               ? "ກວດສອບ ແລະ ຕິດຕາມລາຍການຈອງຫ້ອງປະຊຸມ"
@@ -118,9 +119,20 @@ function Bookings() {
           </p>
         </div>
 
-        <button className="bookings-refresh" onClick={fetchBookings}>
+        <button
+          type="button"
+          className={`bookings-refresh ${loading ? "is-refreshing" : ""}`}
+          onClick={fetchBookings}
+          disabled={loading}
+        >
           <RefreshCw size={18} />
-          {language === "lo" ? "ໂຫຼດຂໍ້ມູນໃໝ່" : "Refresh"}
+          {loading
+            ? language === "lo"
+              ? "ກຳລັງໂຫຼດ..."
+              : "Refreshing..."
+            : language === "lo"
+              ? "ໂຫຼດຂໍ້ມູນໃໝ່"
+              : "Refresh"}
         </button>
       </div>
 
@@ -137,7 +149,9 @@ function Bookings() {
           <Clock size={23} />
           <div>
             <span>{language === "lo" ? "ລໍຖ້າອະນຸມັດ" : "Pending"}</span>
-            <strong>{bookings.filter((b) => b.status === "Pending").length}</strong>
+            <strong>
+              {bookings.filter((b) => b.status === "Pending").length}
+            </strong>
           </div>
         </div>
 
@@ -145,7 +159,9 @@ function Bookings() {
           <FileText size={23} />
           <div>
             <span>{language === "lo" ? "ອະນຸມັດແລ້ວ" : "Approved"}</span>
-            <strong>{bookings.filter((b) => b.status === "Approved").length}</strong>
+            <strong>
+              {bookings.filter((b) => b.status === "Approved").length}
+            </strong>
           </div>
         </div>
 
@@ -153,7 +169,9 @@ function Bookings() {
           <Users size={23} />
           <div>
             <span>{language === "lo" ? "ຖືກປະຕິເສດ" : "Rejected"}</span>
-            <strong>{bookings.filter((b) => b.status === "Rejected").length}</strong>
+            <strong>
+              {bookings.filter((b) => b.status === "Rejected").length}
+            </strong>
           </div>
         </div>
       </div>
@@ -177,10 +195,18 @@ function Bookings() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
-          <option value="All">{language === "lo" ? "ທຸກສະຖານະ" : "All Status"}</option>
-          <option value="Pending">{language === "lo" ? "ລໍຖ້າອະນຸມັດ" : "Pending"}</option>
-          <option value="Approved">{language === "lo" ? "ອະນຸມັດແລ້ວ" : "Approved"}</option>
-          <option value="Rejected">{language === "lo" ? "ຖືກປະຕິເສດ" : "Rejected"}</option>
+          <option value="All">
+            {language === "lo" ? "ທຸກສະຖານະ" : "All Status"}
+          </option>
+          <option value="Pending">
+            {language === "lo" ? "ລໍຖ້າອະນຸມັດ" : "Pending"}
+          </option>
+          <option value="Approved">
+            {language === "lo" ? "ອະນຸມັດແລ້ວ" : "Approved"}
+          </option>
+          <option value="Rejected">
+            {language === "lo" ? "ຖືກປະຕິເສດ" : "Rejected"}
+          </option>
         </select>
       </div>
 
@@ -219,10 +245,13 @@ function Bookings() {
                   </td>
                   <td>{formatDate(booking.booking_date)}</td>
                   <td>
-                    {formatTime(booking.start_time)} - {formatTime(booking.end_time)}
+                    {formatTime(booking.start_time)} -{" "}
+                    {formatTime(booking.end_time)}
                   </td>
                   <td>
-                    <span className={`booking-status ${String(booking.status).toLowerCase()}`}>
+                    <span
+                      className={`booking-status ${String(booking.status).toLowerCase()}`}
+                    >
                       {getStatusName(booking.status)}
                     </span>
                   </td>

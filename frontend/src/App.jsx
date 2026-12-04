@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
@@ -10,6 +9,7 @@ import MainLayout from "./components/layout/MainLayout";
 import Rooms from "./pages/Rooms";
 import Notifications from "./pages/Notifications";
 import Reports from "./pages/Reports";
+import Register from "./pages/auth/Register";
 
 // ກວດສອບການ Login ແລະສະແດງ Layout ຮ່ວມກັນ
 function ProtectedLayout() {
@@ -34,11 +34,12 @@ function App() {
       {/* ໜ້າ Login */}
       <Route
         path="/login"
-        element={
-          isAuthenticated
-            ? <Navigate to="/" replace />
-            : <Login />
-        }
+        element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
+      />
+      {/* ໜ້າລົງທະບຽນ */}
+      <Route
+        path="/register"
+        element={isAuthenticated ? <Navigate to="/" replace /> : <Register />}
       />
 
       {/* ໜ້າທີ່ຕ້ອງ Login */}

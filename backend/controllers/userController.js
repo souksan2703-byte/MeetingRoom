@@ -1,7 +1,8 @@
+
 const { sql, getPool } = require("../config/db");
 const bcrypt = require("bcryptjs");
 
-// ຟັງຊັນສ້າງ User ໃໝ່ (Doctor / Staff)
+// ຟັງຊັນສ້າງ User ໃໝ່ໂດຍ Admin
 exports.createUser = async (req, res) => {
   try {
     const {
@@ -11,11 +12,11 @@ exports.createUser = async (req, res) => {
       password,
       phone,
       department,
-      role
+      userType
     } = req.body;
 
     // ກວດສອບຂໍ້ມູນ
-    if (!fullName || !username || !email || !password || !role) {
+    if (!fullName || !username || !email || !password || !userType) {
       return res.status(400).json({
         success: false,
         message: "ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ"
@@ -29,10 +30,10 @@ exports.createUser = async (req, res) => {
       });
     }
 
-    if (!["Doctor", "Staff"].includes(role)) {
+    if (!["Doctor", "Staff"].includes(userType)) {
       return res.status(400).json({
         success: false,
-        message: "Role ບໍ່ຖືກຕ້ອງ"
+        message: "ປະເພດ User ບໍ່ຖືກຕ້ອງ"
       });
     }
 
@@ -55,9 +56,9 @@ exports.createUser = async (req, res) => {
       });
     }
 
-    // ຄົ້ນຫາ Role ID
+    // ກຳນົດ Role User ຈາກ Database
     const roleResult = await pool.request()
-      .input("roleName", sql.VarChar(30), role)
+      .input("roleName", sql.VarChar(30), "User")
       .query(`
         SELECT role_id
         FROM Roles
@@ -65,9 +66,9 @@ exports.createUser = async (req, res) => {
       `);
 
     if (roleResult.recordset.length === 0) {
-      return res.status(400).json({
+      return res.status(500).json({
         success: false,
-        message: "ບໍ່ພົບ Role ນີ້ໃນລະບົບ"
+        message: "ບໍ່ພົບ Role User ໃນລະບົບ"
       });
     }
 
@@ -83,6 +84,7 @@ exports.createUser = async (req, res) => {
       .input("passwordHash", sql.NVarChar(255), passwordHash)
       .input("phone", sql.VarChar(30), phone || null)
       .input("department", sql.NVarChar(150), department || null)
+      .input("userType", sql.VarChar(20), userType)
       .query(`
         INSERT INTO Users (
           role_id,
@@ -92,6 +94,7 @@ exports.createUser = async (req, res) => {
           password_hash,
           phone,
           department,
+          user_type,
           is_active
         )
         OUTPUT INSERTED.user_id
@@ -103,6 +106,7 @@ exports.createUser = async (req, res) => {
           @passwordHash,
           @phone,
           @department,
+          @userType,
           1
         )
       `);
@@ -115,7 +119,8 @@ exports.createUser = async (req, res) => {
         fullName,
         username,
         email,
-        role
+        role: "User",
+        userType
       }
     });
 
@@ -142,6 +147,7 @@ exports.getUsers = async (req, res) => {
         u.email,
         u.phone,
         u.department,
+        u.user_type,
         u.is_active,
         u.created_at,
         u.updated_at,
@@ -178,10 +184,9 @@ exports.updateUser = async (req, res) => {
       password,
       phone,
       department,
-      role
+      userType
     } = req.body;
 
-    // ກວດສອບ User ID
     if (!Number.isInteger(userId) || userId <= 0) {
       return res.status(400).json({
         success: false,
@@ -189,15 +194,13 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    // ກວດສອບຂໍ້ມູນທີ່ຈຳເປັນ
-    if (!fullName || !username || !email || !role) {
+    if (!fullName || !username || !email || !userType) {
       return res.status(400).json({
         success: false,
         message: "ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ"
       });
     }
 
-    // ກວດສອບ Password ໃໝ່ (ຖ້າມີການປ່ຽນ)
     if (password && password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -205,11 +208,10 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    // ອະນຸຍາດສະເພາະ Doctor ແລະ Staff
-    if (!["Doctor", "Staff"].includes(role)) {
+    if (!["Doctor", "Staff"].includes(userType)) {
       return res.status(400).json({
         success: false,
-        message: "Role ບໍ່ຖືກຕ້ອງ"
+        message: "ປະເພດ User ບໍ່ຖືກຕ້ອງ"
       });
     }
 
@@ -258,46 +260,29 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    // ຄົ້ນຫາ Role ID
-    const roleResult = await pool.request()
-      .input("roleName", sql.VarChar(30), role)
-      .query(`
-        SELECT role_id
-        FROM Roles
-        WHERE role_name = @roleName
-      `);
-
-    if (roleResult.recordset.length === 0) {
-      return res.status(400).json({
-        success: false,
-        message: "ບໍ່ພົບ Role ນີ້ໃນລະບົບ"
-      });
-    }
-
-    // ເຂົ້າລະຫັດ Password ໃໝ່ ຖ້າມີການປ່ຽນ
     const passwordHash = password
       ? await bcrypt.hash(password, 10)
       : null;
 
-    // ອັບເດດຂໍ້ມູນ User
+    // ອັບເດດຂໍ້ມູນ User ໂດຍບໍ່ປ່ຽນ Role
     await pool.request()
       .input("userId", sql.Int, userId)
-      .input("roleId", sql.Int, roleResult.recordset[0].role_id)
       .input("fullName", sql.NVarChar(150), fullName.trim())
       .input("username", sql.VarChar(50), username.trim())
       .input("email", sql.VarChar(150), email.trim())
       .input("phone", sql.VarChar(30), phone || null)
       .input("department", sql.NVarChar(150), department || null)
+      .input("userType", sql.VarChar(20), userType)
       .input("passwordHash", sql.NVarChar(255), passwordHash)
       .query(`
         UPDATE Users
         SET
-          role_id = @roleId,
           full_name = @fullName,
           username = @username,
           email = @email,
           phone = @phone,
           department = @department,
+          user_type = @userType,
           password_hash = COALESCE(@passwordHash, password_hash),
           updated_at = GETDATE()
         WHERE user_id = @userId
@@ -317,71 +302,66 @@ exports.updateUser = async (req, res) => {
     });
   }
 };
+
 // ຟັງຊັນເປີດ ຫຼື ປິດບັນຊີ User
 exports.toggleUserStatus = async (req, res) => {
   try {
-    const userId = parseInt(req.params.id, 10);
+    const userId = Number(req.params.id);
 
     if (!Number.isInteger(userId) || userId <= 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid user ID"
+        message: "User ID ບໍ່ຖືກຕ້ອງ"
       });
     }
 
     const pool = await getPool();
 
-    // ກວດສອບວ່າ User ມີຢູ່ຫຼືບໍ່
+    // ກວດສອບວ່າ User ມີຢູ່ ແລະດຶງ Role
     const userResult = await pool.request()
       .input("userId", sql.Int, userId)
       .query(`
-        SELECT user_id, role_id, is_active
-        FROM Users
-        WHERE user_id = @userId
-      `);
-
-    if (userResult.recordset.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found"
-      });
-    }
-
-    // ບໍ່ອະນຸຍາດໃຫ້ປ່ຽນສະຖານະ Admin
-    const roleResult = await pool.request()
-      .input("userId", sql.Int, userId)
-      .query(`
-        SELECT r.role_name
+        SELECT
+          u.user_id,
+          u.is_active,
+          r.role_name
         FROM Users u
         INNER JOIN Roles r ON u.role_id = r.role_id
         WHERE u.user_id = @userId
       `);
 
-    if (roleResult.recordset[0].role_name === "Admin") {
-      return res.status(403).json({
+    if (userResult.recordset.length === 0) {
+      return res.status(404).json({
         success: false,
-        message: "Cannot change Admin account status"
+        message: "ບໍ່ພົບ User ນີ້"
       });
     }
 
-    const currentStatus = userResult.recordset[0].is_active;
-    const newStatus = !currentStatus;
+    if (userResult.recordset[0].role_name === "Admin") {
+      return res.status(403).json({
+        success: false,
+        message: "ບໍ່ອະນຸຍາດປ່ຽນສະຖານະບັນຊີ Admin"
+      });
+    }
+
+    const newStatus = !userResult.recordset[0].is_active;
 
     await pool.request()
       .input("userId", sql.Int, userId)
       .input("isActive", sql.Bit, newStatus)
       .query(`
         UPDATE Users
-        SET is_active = @isActive,
-            updated_at = GETDATE()
+        SET
+          is_active = @isActive,
+          updated_at = GETDATE()
         WHERE user_id = @userId
       `);
 
     return res.json({
       success: true,
       message: newStatus
-        ? "User activated successfully"
-        : "User deactivated successfully",
+        ? "ເປີດໃຊ້ບັນຊີ User ສຳເລັດ"
+        : "ປິດໃຊ້ບັນຊີ User ສຳເລັດ",
       is_active: newStatus
     });
 
@@ -390,7 +370,7 @@ exports.toggleUserStatus = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Internal server error"
+      message: "ເກີດຂໍ້ຜິດພາດພາຍໃນ Server"
     });
   }
 };

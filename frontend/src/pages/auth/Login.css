@@ -190,3 +190,25 @@
 .login-card * {
   font-family: "Noto Sans Lao", "Noto Sans", sans-serif !important;
 }
+/* ລິ້ງລົງທະບຽນ */
+.login-register {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.login-register a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.login-register a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
