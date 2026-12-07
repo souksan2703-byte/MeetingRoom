@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
@@ -11,6 +10,7 @@ import {
   Languages,
 } from "lucide-react";
 import "./Login.css";
+import { Link } from "react-router-dom";
 
 function Login() {
   const { t, i18n } = useTranslation();
@@ -35,7 +35,7 @@ function Login() {
       setErrorMessage(
         i18n.language === "lo"
           ? "ກະລຸນາປ້ອນຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານ"
-          : "Please enter username and password"
+          : "Please enter username and password",
       );
       return;
     }
@@ -113,20 +113,28 @@ function Login() {
             </button>
           </div>
 
-          {errorMessage && (
-            <div className="login-error">{errorMessage}</div>
-          )}
+          {errorMessage && <div className="login-error">{errorMessage}</div>}
 
-          <button
-            type="submit"
-            className="login-submit"
-            disabled={loading}
-          >
+          <button type="submit" className="login-submit" disabled={loading}>
             {loading
-              ? (i18n.language === "lo" ? "ກຳລັງເຂົ້າ..." : "Signing in...")
+              ? i18n.language === "lo"
+                ? "ກຳລັງເຂົ້າ..."
+                : "Signing in..."
               : t("login")}
           </button>
         </form>
+
+        <div className="login-register">
+          <span>
+            {i18n.language === "lo"
+              ? "ຍັງບໍ່ມີບັນຊີ?"
+              : "Don't have an account?"}
+          </span>
+
+          <Link to="/register">
+            {i18n.language === "lo" ? "ລົງທະບຽນ" : "Register"}
+          </Link>
+        </div>
 
         <div className="login-footer">
           © 2026 Meeting Room Management System

@@ -3,7 +3,10 @@ const express = require("express");
 const router = express.Router();
 
 // ນຳເຂົ້າຟັງຊັນ Login
-const { login } = require("../controllers/authController");
+const {
+  login,
+  register
+} = require("../controllers/authController");
 
 // ນຳເຂົ້າ Middleware ກວດສອບ Token ແລະ Role
 const {
@@ -13,7 +16,7 @@ const {
 
 // ລະບົບເຂົ້າສູ່ລະບົບ
 router.post("/login", login);
-
+router.post("/register", register);
 // ທົດສອບການກວດສອບ Token
 router.get("/me", verifyToken, (req, res) => {
   res.json({

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useTranslation } from "react-i18next";
@@ -12,10 +11,11 @@ import {
   MapPin,
   Wrench,
   X,
-  RefreshCw
+  RefreshCw,
 } from "lucide-react";
 import api from "../services/api";
 import "./Rooms.css";
+import ConfirmModal from "../components/ConfirmModal";
 
 function Rooms() {
   const { user } = useAuth();
@@ -28,6 +28,8 @@ function Rooms() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [deleteRoom, setDeleteRoom] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
   const [editingRoom, setEditingRoom] = useState(null);
@@ -39,10 +41,15 @@ function Rooms() {
     location: "",
     description: "",
     equipment: "",
-    status: "Available"
+    status: "Available",
   };
 
   const [form, setForm] = useState(emptyForm);
+
+  const [successModal, setSuccessModal] = useState({
+    open: false,
+    message: "",
+  });
 
   // ດຶງລາຍການຫ້ອງປະຊຸມ
   const fetchRooms = async () => {
@@ -59,9 +66,9 @@ function Rooms() {
       console.error("Rooms error:", err);
       setError(
         err.response?.data?.message ||
-        (language === "lo"
-          ? "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນຫ້ອງໄດ້"
-          : "Unable to load rooms")
+          (language === "lo"
+            ? "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນຫ້ອງໄດ້"
+            : "Unable to load rooms"),
       );
     } finally {
       setLoading(false);
@@ -89,7 +96,7 @@ function Rooms() {
       location: room.location || "",
       description: room.description || "",
       equipment: room.equipment || "",
-      status: room.status || "Available"
+      status: room.status || "Available",
     });
 
     setShowModal(true);
@@ -101,7 +108,7 @@ function Rooms() {
 
     setForm((previous) => ({
       ...previous,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -113,14 +120,14 @@ function Rooms() {
       alert(
         language === "lo"
           ? "ກະລຸນາປ້ອນຊື່ຫ້ອງ ແລະ ຈຳນວນຄົນໃຫ້ຖືກຕ້ອງ"
-          : "Please enter a room name and valid capacity"
+          : "Please enter a room name and valid capacity",
       );
       return;
     }
 
     const roomData = {
       ...form,
-      capacity: Number(form.capacity)
+      capacity: Number(form.capacity),
     };
 
     try {
@@ -138,53 +145,57 @@ function Rooms() {
 
       await fetchRooms();
 
-      alert(
-        language === "lo"
-          ? "ບັນທຶກຂໍ້ມູນສຳເລັດ"
-          : "Room saved successfully"
-      );
+      setSuccessModal({
+        open: true,
+        message:
+          language === "lo"
+            ? editingRoom
+              ? "ແກ້ໄຂຂໍ້ມູນຫ້ອງສຳເລັດ"
+              : "ເພີ່ມຫ້ອງໃໝ່ສຳເລັດ"
+            : editingRoom
+              ? "Room updated successfully"
+              : "Room added successfully",
+      });
     } catch (err) {
       console.error("Save room error:", err);
 
       alert(
         err.response?.data?.message ||
-        (language === "lo"
-          ? "ບັນທຶກບໍ່ສຳເລັດ"
-          : "Unable to save room")
+          (language === "lo" ? "ບັນທຶກບໍ່ສຳເລັດ" : "Unable to save room"),
       );
     } finally {
       setSaving(false);
     }
   };
 
-  // ລຶບຫ້ອງ
-  const handleDelete = async (room) => {
-    const confirmed = window.confirm(
-      language === "lo"
-        ? `ທ່ານຕ້ອງການລຶບຫ້ອງ "${room.room_name}" ຫຼືບໍ່?`
-        : `Are you sure you want to delete "${room.room_name}"?`
-    );
+  // ເປີດ Modal ຢືນຢັນການລຶບຫ້ອງ
+  const handleDelete = (room) => {
+    setDeleteRoom(room);
+  };
 
-    if (!confirmed) return;
+  // ຢືນຢັນ ແລະ ລຶບຫ້ອງ
+  const confirmDeleteRoom = async () => {
+    if (!deleteRoom) return;
 
     try {
-      await api.delete(`/rooms/${room.room_id}`);
+      setDeleteLoading(true);
+
+      await api.delete(`/rooms/${deleteRoom.room_id}`);
+
+      setDeleteRoom(null);
+
       await fetchRooms();
 
-      alert(
-        language === "lo"
-          ? "ລຶບຫ້ອງສຳເລັດ"
-          : "Room deleted successfully"
-      );
+      alert(language === "lo" ? "ລຶບຫ້ອງສຳເລັດ" : "Room deleted successfully");
     } catch (err) {
       console.error("Delete room error:", err);
 
       alert(
         err.response?.data?.message ||
-        (language === "lo"
-          ? "ລຶບຫ້ອງບໍ່ສຳເລັດ"
-          : "Unable to delete room")
+          (language === "lo" ? "ລຶບຫ້ອງບໍ່ສຳເລັດ" : "Unable to delete room"),
       );
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -193,8 +204,12 @@ function Rooms() {
     const keyword = search.toLowerCase();
 
     return (
-      String(room.room_name || "").toLowerCase().includes(keyword) ||
-      String(room.location || "").toLowerCase().includes(keyword)
+      String(room.room_name || "")
+        .toLowerCase()
+        .includes(keyword) ||
+      String(room.location || "")
+        .toLowerCase()
+        .includes(keyword)
     );
   });
 
@@ -203,7 +218,7 @@ function Rooms() {
     const names = {
       Available: language === "lo" ? "ພ້ອມໃຊ້ງານ" : "Available",
       Maintenance: language === "lo" ? "ກຳລັງບຳລຸງຮັກສາ" : "Maintenance",
-      Inactive: language === "lo" ? "ປິດໃຊ້ງານ" : "Inactive"
+      Inactive: language === "lo" ? "ປິດໃຊ້ງານ" : "Inactive",
     };
 
     return names[status] || status;
@@ -211,13 +226,10 @@ function Rooms() {
 
   return (
     <div className="rooms-page">
-
       {/* ຫົວຂໍ້ */}
       <div className="rooms-header">
         <div>
-          <h1>
-            {language === "lo" ? "ຈັດການຫ້ອງປະຊຸມ" : "Meeting Rooms"}
-          </h1>
+          <h1>{language === "lo" ? "ຈັດການຫ້ອງປະຊຸມ" : "Meeting Rooms"}</h1>
           <p>
             {language === "lo"
               ? "ຈັດການຂໍ້ມູນ ແລະ ສະຖານະຫ້ອງປະຊຸມ"
@@ -247,7 +259,9 @@ function Rooms() {
           <DoorOpen size={24} />
           <div>
             <span>{language === "lo" ? "ພ້ອມໃຊ້ງານ" : "Available"}</span>
-            <strong>{rooms.filter((r) => r.status === "Available").length}</strong>
+            <strong>
+              {rooms.filter((r) => r.status === "Available").length}
+            </strong>
           </div>
         </div>
 
@@ -255,7 +269,9 @@ function Rooms() {
           <Wrench size={24} />
           <div>
             <span>{language === "lo" ? "ບຳລຸງຮັກສາ" : "Maintenance"}</span>
-            <strong>{rooms.filter((r) => r.status === "Maintenance").length}</strong>
+            <strong>
+              {rooms.filter((r) => r.status === "Maintenance").length}
+            </strong>
           </div>
         </div>
 
@@ -263,7 +279,9 @@ function Rooms() {
           <DoorOpen size={24} />
           <div>
             <span>{language === "lo" ? "ປິດໃຊ້ງານ" : "Inactive"}</span>
-            <strong>{rooms.filter((r) => r.status === "Inactive").length}</strong>
+            <strong>
+              {rooms.filter((r) => r.status === "Inactive").length}
+            </strong>
           </div>
         </div>
       </div>
@@ -315,7 +333,9 @@ function Rooms() {
                   <DoorOpen size={25} />
                 </div>
 
-                <span className={`room-status ${String(room.status).toLowerCase()}`}>
+                <span
+                  className={`room-status ${String(room.status).toLowerCase()}`}
+                >
                   {getStatusName(room.status)}
                 </span>
               </div>
@@ -378,8 +398,12 @@ function Rooms() {
             <div className="rooms-modal-header">
               <h2>
                 {editingRoom
-                  ? language === "lo" ? "ແກ້ໄຂຫ້ອງປະຊຸມ" : "Edit Room"
-                  : language === "lo" ? "ເພີ່ມຫ້ອງປະຊຸມ" : "Add Room"}
+                  ? language === "lo"
+                    ? "ແກ້ໄຂຫ້ອງປະຊຸມ"
+                    : "Edit Room"
+                  : language === "lo"
+                    ? "ເພີ່ມຫ້ອງປະຊຸມ"
+                    : "Add Room"}
               </h2>
 
               <button
@@ -400,7 +424,9 @@ function Rooms() {
                   onChange={handleChange}
                   required
                   maxLength={150}
-                  placeholder={language === "lo" ? "ປ້ອນຊື່ຫ້ອງ" : "Enter room name"}
+                  placeholder={
+                    language === "lo" ? "ປ້ອນຊື່ຫ້ອງ" : "Enter room name"
+                  }
                 />
               </div>
 
@@ -414,7 +440,9 @@ function Rooms() {
                   required
                   min="1"
                   step="1"
-                  placeholder={language === "lo" ? "ຈຳນວນຄົນ" : "Number of people"}
+                  placeholder={
+                    language === "lo" ? "ຈຳນວນຄົນ" : "Number of people"
+                  }
                 />
               </div>
 
@@ -425,7 +453,9 @@ function Rooms() {
                   value={form.location}
                   onChange={handleChange}
                   maxLength={255}
-                  placeholder={language === "lo" ? "ປ້ອນສະຖານທີ່" : "Enter location"}
+                  placeholder={
+                    language === "lo" ? "ປ້ອນສະຖານທີ່" : "Enter location"
+                  }
                 />
               </div>
 
@@ -488,14 +518,47 @@ function Rooms() {
                   disabled={saving}
                 >
                   {saving
-                    ? language === "lo" ? "ກຳລັງບັນທຶກ..." : "Saving..."
-                    : language === "lo" ? "ບັນທຶກ" : "Save"}
+                    ? language === "lo"
+                      ? "ກຳລັງບັນທຶກ..."
+                      : "Saving..."
+                    : language === "lo"
+                      ? "ບັນທຶກ"
+                      : "Save"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Modal ຢືນຢັນການລຶບຫ້ອງ */}
+      <ConfirmModal
+        open={!!deleteRoom}
+        title={language === "lo" ? "ຢືນຢັນການລຶບຫ້ອງ" : "Confirm Room Deletion"}
+        message={
+          deleteRoom
+            ? language === "lo"
+              ? `ທ່ານຕ້ອງການລຶບຫ້ອງ "${deleteRoom.room_name}" ຫຼືບໍ່?`
+              : `Are you sure you want to delete "${deleteRoom.room_name}"?`
+            : ""
+        }
+        confirmText={language === "lo" ? "ຕົກລົງ" : "Confirm"}
+        cancelText={language === "lo" ? "ຍົກເລີກ" : "Cancel"}
+        onConfirm={confirmDeleteRoom}
+        onCancel={() => !deleteLoading && setDeleteRoom(null)}
+        loading={deleteLoading}
+        variant="danger"
+      />
+      {/* Modal ແຈ້ງຜົນສຳເລັດ */}
+      <ConfirmModal
+        open={successModal.open}
+        title={language === "lo" ? "ສຳເລັດ" : "Success"}
+        message={successModal.message}
+        confirmText={language === "lo" ? "ຕົກລົງ" : "OK"}
+        onConfirm={() => setSuccessModal({ open: false, message: "" })}
+        onCancel={() => setSuccessModal({ open: false, message: "" })}
+        variant="success"
+      />
     </div>
   );
 }

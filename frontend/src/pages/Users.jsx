@@ -6,7 +6,6 @@ import {
   RefreshCw,
   UserPlus,
   ShieldCheck,
-  Stethoscope,
   UserRound,
   CheckCircle,
   XCircle,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 import api from "../services/api";
 import "./Users.css";
+import ConfirmModal from "../components/ConfirmModal";
 
 function Users() {
   const { i18n } = useTranslation();
@@ -27,6 +27,12 @@ function Users() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
+  const [confirmUser, setConfirmUser] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [successModal, setSuccessModal] = useState({
+    open: false,
+    message: "",
+  });
 
   // ສະຖານະ Form ເພີ່ມຜູ້ໃຊ້
   const [showModal, setShowModal] = useState(false);
@@ -36,6 +42,7 @@ function Users() {
   // ກວດສອບວ່າກຳລັງເພີ່ມ ຫຼື ແກ້ໄຂ User
   const [editingUser, setEditingUser] = useState(null);
 
+  // ຂໍ້ມູນ Form ຜູ້ໃຊ້
   const [formData, setFormData] = useState({
     fullName: "",
     username: "",
@@ -43,7 +50,6 @@ function Users() {
     password: "",
     phone: "",
     department: "",
-    role: "Doctor",
   });
 
   // ດຶງລາຍຊື່ Users
@@ -92,7 +98,6 @@ function Users() {
       password: "",
       phone: "",
       department: "",
-      role: "Doctor",
     });
 
     setFormError("");
@@ -110,7 +115,6 @@ function Users() {
       password: "",
       phone: user.phone || "",
       department: user.department || "",
-      role: user.role || "Doctor",
     });
 
     setFormError("");
@@ -166,7 +170,6 @@ function Users() {
         password: formData.password,
         phone: formData.phone.trim(),
         department: formData.department.trim(),
-        role: formData.role,
       });
 
       if (response.data.success) {
@@ -179,7 +182,6 @@ function Users() {
           password: "",
           phone: "",
           department: "",
-          role: "Doctor",
         });
 
         setSuccessMessage(
@@ -246,16 +248,18 @@ function Users() {
         password: formData.password,
         phone: formData.phone.trim(),
         department: formData.department.trim(),
-        role: formData.role,
       });
 
       if (response.data.success) {
         setShowModal(false);
         setEditingUser(null);
 
-        setSuccessMessage(
-          isLao ? "ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້ສຳເລັດແລ້ວ" : "User updated successfully",
-        );
+        setSuccessModal({
+          open: true,
+          message: isLao
+            ? "ແກ້ໄຂຂໍ້ມູນຜູ້ໃຊ້ສຳເລັດ"
+            : "User updated successfully",
+        });
 
         await fetchUsers();
       } else {
@@ -279,19 +283,17 @@ function Users() {
   };
 
   // ເປີດ ຫຼື ປິດບັນຊີ User
-  const handleToggleUserStatus = async (user) => {
-    const confirmMessage = user.is_active
-      ? isLao
-        ? `ທ່ານຕ້ອງການປິດບັນຊີ ${user.full_name} ຫຼືບໍ່?`
-        : `Are you sure you want to deactivate ${user.full_name}?`
-      : isLao
-        ? `ທ່ານຕ້ອງການເປີດບັນຊີ ${user.full_name} ຫຼືບໍ່?`
-        : `Are you sure you want to activate ${user.full_name}?`;
+  const handleToggleUserStatus = (user) => {
+    setConfirmUser(user);
+  };
 
-    if (!window.confirm(confirmMessage)) return;
+  const confirmToggleUserStatus = async () => {
+    if (!confirmUser) return;
 
     try {
-      const response = await api.put(`/users/${user.user_id}/status`);
+      setConfirmLoading(true);
+
+      const response = await api.put(`/users/${confirmUser.user_id}/status`);
 
       if (response.data.success) {
         setSuccessMessage(
@@ -304,14 +306,18 @@ function Users() {
               : "User deactivated successfully",
         );
 
+        setConfirmUser(null);
         await fetchUsers();
       }
     } catch (err) {
       console.error("Toggle user status error:", err);
+
       setError(
         err.response?.data?.message ||
           (isLao ? "ປ່ຽນສະຖານະບໍ່ສຳເລັດ" : "Unable to change user status"),
       );
+    } finally {
+      setConfirmLoading(false);
     }
   };
 
@@ -334,17 +340,17 @@ function Users() {
   const activeUsers = users.filter((user) => user.is_active).length;
   const inactiveUsers = totalUsers - activeUsers;
 
+  // Icon ຕາມບົດບາດລະບົບ
   const roleIcon = (role) => {
     if (role === "Admin") return <ShieldCheck size={18} />;
-    if (role === "Doctor") return <Stethoscope size={18} />;
     return <UserRound size={18} />;
   };
 
+  // ຊື່ບົດບາດລະບົບ
   const roleLabel = (role) => {
     if (isLao) {
       if (role === "Admin") return "ຜູ້ດູແລລະບົບ";
-      if (role === "Doctor") return "ທ່ານໝໍ";
-      if (role === "Staff") return "ພະນັກງານ";
+      if (role === "User") return "ຜູ້ໃຊ້ທົ່ວໄປ";
     }
 
     return role;
@@ -428,8 +434,7 @@ function Users() {
         >
           <option value="All">{isLao ? "ທຸກສິດ" : "All Roles"}</option>
           <option value="Admin">Admin</option>
-          <option value="Doctor">Doctor</option>
-          <option value="Staff">Staff</option>
+          <option value="User">User</option>
         </select>
 
         <button
@@ -490,6 +495,7 @@ function Users() {
                         {roleLabel(user.role)}
                       </span>
                     </td>
+
                     <td>
                       <span
                         className={`users-status-badge ${user.is_active ? "active" : "inactive"}`}
@@ -676,23 +682,6 @@ function Users() {
                       placeholder={isLao ? "ປ້ອນຊື່ພະແນກ" : "Enter department"}
                     />
                   </div>
-
-                  <div className="users-form-group full-width">
-                    <label>{isLao ? "ສິດການໃຊ້ງານ" : "User Role"} *</label>
-                    <select
-                      name="role"
-                      value={formData.role}
-                      onChange={handleFormChange}
-                      required
-                    >
-                      <option value="Doctor">
-                        {isLao ? "ທ່ານໝໍ (Doctor)" : "Doctor"}
-                      </option>
-                      <option value="Staff">
-                        {isLao ? "ພະນັກງານ (Staff)" : "Staff"}
-                      </option>
-                    </select>
-                  </div>
                 </div>
 
                 <p className="users-form-note">
@@ -733,6 +722,47 @@ function Users() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={!!confirmUser}
+        title={
+          confirmUser
+            ? confirmUser.is_active
+              ? isLao
+                ? "ຢືນຢັນປິດບັນຊີ"
+                : "Confirm Deactivation"
+              : isLao
+                ? "ຢືນຢັນເປີດບັນຊີ"
+                : "Confirm Activation"
+            : ""
+        }
+        message={
+          confirmUser
+            ? confirmUser.is_active
+              ? isLao
+                ? `ທ່ານຕ້ອງການປິດບັນຊີ ${confirmUser.full_name} ຫຼືບໍ່?`
+                : `Are you sure you want to deactivate ${confirmUser.full_name}?`
+              : isLao
+                ? `ທ່ານຕ້ອງການເປີດບັນຊີ ${confirmUser.full_name} ຫຼືບໍ່?`
+                : `Are you sure you want to activate ${confirmUser.full_name}?`
+            : ""
+        }
+        confirmText={isLao ? "ຕົກລົງ" : "Confirm"}
+        cancelText={isLao ? "ຍົກເລີກ" : "Cancel"}
+        onConfirm={confirmToggleUserStatus}
+        onCancel={() => !confirmLoading && setConfirmUser(null)}
+        loading={confirmLoading}
+        variant={confirmUser?.is_active ? "danger" : "warning"}
+      />
+      {/* Modal ແຈ້ງຜົນການແກ້ໄຂ User */}
+      <ConfirmModal
+        open={successModal.open}
+        title={isLao ? "ສຳເລັດ" : "Success"}
+        message={successModal.message}
+        confirmText={isLao ? "ຕົກລົງ" : "OK"}
+        onConfirm={() => setSuccessModal({ open: false, message: "" })}
+        onCancel={() => setSuccessModal({ open: false, message: "" })}
+        variant="success"
+      />
     </div>
   );
 }

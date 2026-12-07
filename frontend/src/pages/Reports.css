@@ -543,6 +543,112 @@
 }
 
 /* ================================
+   Download Report Button
+================================ */
+
+.reports-export-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.reports-export-actions > span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.reports-download-wrapper {
+  position: relative;
+}
+
+.reports-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 17px;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+  transition: all 0.2s ease;
+}
+
+.reports-export-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  box-shadow: 0 5px 13px rgba(37, 99, 235, 0.25);
+  transform: translateY(-1px);
+}
+
+.reports-export-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.18);
+}
+
+.reports-export-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ເມນູດາວໂຫຼດ */
+.reports-download-menu {
+  min-width: 230px;
+  padding: 7px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.reports-download-menu button {
+  min-height: 43px;
+  border-radius: 8px;
+}
+
+.reports-download-menu button:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.reports-download-menu button svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.reports-download-menu button:hover svg {
+  color: #2563eb;
+}
+
+@media (max-width: 480px) {
+  .reports-export-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .reports-export-button {
+    width: 100%;
+  }
+
+  .reports-download-wrapper {
+    width: 100%;
+  }
+
+  .reports-download-menu {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ================================
    PDF / Print Report
 ================================ */
 

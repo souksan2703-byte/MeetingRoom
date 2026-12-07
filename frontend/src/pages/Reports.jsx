@@ -201,6 +201,66 @@ function Reports() {
     );
   };
 
+  // ສົ່ງອອກລາຍງານເປັນ CSV
+  const exportToCSV = () => {
+    const headers = [
+      isLao ? "ລຳດັບ" : "No.",
+      isLao ? "ຫົວຂໍ້ປະຊຸມ" : "Meeting Title",
+      isLao ? "ຫ້ອງປະຊຸມ" : "Room",
+      isLao ? "ຜູ້ຈອງ" : "Booker",
+      isLao ? "ພະແນກ" : "Department",
+      isLao ? "ວັນທີ" : "Date",
+      isLao ? "ເວລາເລີ່ມ" : "Start Time",
+      isLao ? "ເວລາສິ້ນສຸດ" : "End Time",
+      isLao ? "ຜູ້ເຂົ້າຮ່ວມ" : "Attendees",
+      isLao ? "ສະຖານະ" : "Status",
+    ];
+
+    const escapeCSV = (value) => {
+      const text = String(value ?? "-");
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const rows = filteredBookings.map((booking, index) => [
+      index + 1,
+      booking.meeting_title || "-",
+      booking.room_name || "-",
+      booking.booker_name || booking.full_name || "-",
+      booking.department || "-",
+      booking.booking_date
+        ? `'${String(booking.booking_date).slice(0, 10)}`
+        : "-",
+      formatExcelTime(booking.start_time),
+      formatExcelTime(booking.end_time),
+      Number(booking.attendees || 0),
+      booking.status || "-",
+    ]);
+
+    const csvContent = [
+      headers.map(escapeCSV).join(","),
+      ...rows.map((row) => row.map(escapeCSV).join(",")),
+    ].join("\r\n");
+
+    // ເພີ່ມ UTF-8 BOM ເພື່ອຮອງຮັບພາສາລາວໃນ Excel
+    const blob = new Blob(["\uFEFF" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `Meeting_Room_Report_${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="reports-page">
       <div className="reports-heading">
@@ -416,10 +476,13 @@ function Reports() {
 
                       <button
                         type="button"
-                        onClick={() => setShowDownloadMenu(false)}
+                        onClick={() => {
+                          exportToCSV();
+                          setShowDownloadMenu(false);
+                        }}
                       >
                         <FileBarChart size={18} />
-                        CSV (.csv) — ຈະເພີ່ມໃນຂັ້ນຕໍ່ໄປ
+                        CSV (.csv)
                       </button>
                     </div>
                   )}
