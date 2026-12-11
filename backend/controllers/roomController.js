@@ -128,6 +128,8 @@ exports.createRoom = async (req, res) => {
 };
 
  // ຟັງຊັນແກ້ໄຂຂໍ້ມູນຫ້ອງປະຊຸມ
+
+ // ຟັງຊັນແກ້ໄຂຂໍ້ມູນຫ້ອງປະຊຸມ
 exports.updateRoom = async (req, res) => {
   try {
     // ຮັບ Room ID ຈາກ URL
@@ -151,7 +153,7 @@ exports.updateRoom = async (req, res) => {
       });
     }
 
-    // ກວດສອບຂໍ້ມູນ
+    // ກວດສອບຊື່ຫ້ອງ
     if (!roomName || !roomName.trim()) {
       return res.status(400).json({
         success: false,
@@ -159,6 +161,7 @@ exports.updateRoom = async (req, res) => {
       });
     }
 
+    // ກວດສອບຄວາມຈຸ
     if (!Number.isInteger(Number(capacity)) || Number(capacity) <= 0) {
       return res.status(400).json({
         success: false,
@@ -166,6 +169,7 @@ exports.updateRoom = async (req, res) => {
       });
     }
 
+    // ສະຖານະທີ່ອະນຸຍາດ
     const validStatuses = ["Available", "Maintenance", "Inactive"];
 
     if (status && !validStatuses.includes(status)) {
@@ -178,11 +182,11 @@ exports.updateRoom = async (req, res) => {
     // ເຊື່ອມຕໍ່ຖານຂໍ້ມູນ
     const pool = await getPool();
 
-    // ກວດສອບວ່າມີຫ້ອງປະຊຸມນີ້ຫຼືບໍ່
+    // ກວດສອບວ່າມີຫ້ອງນີ້ຫຼືບໍ່ ແລະດຶງສະຖານະປັດຈຸບັນ
     const existingRoom = await pool.request()
       .input("roomId", sql.Int, roomId)
       .query(`
-        SELECT room_id
+        SELECT room_id, status
         FROM Rooms
         WHERE room_id = @roomId
       `);
@@ -193,6 +197,10 @@ exports.updateRoom = async (req, res) => {
         message: "ບໍ່ພົບຫ້ອງປະຊຸມ"
       });
     }
+
+    // ໃຊ້ສະຖານະເດີມ ຖ້າ Frontend ບໍ່ໄດ້ສົ່ງ status ມາ
+    const currentStatus = existingRoom.recordset[0].status;
+    const newStatus = status || currentStatus;
 
     // ກວດສອບຊື່ຫ້ອງຊ້ຳກັບຫ້ອງອື່ນ
     const duplicateRoom = await pool.request()
@@ -212,6 +220,36 @@ exports.updateRoom = async (req, res) => {
       });
     }
 
+    // ກວດສອບກ່ອນປ່ຽນເປັນ Maintenance ຫຼື Inactive
+    const isChangingToUnavailable =
+      newStatus !== currentStatus &&
+      ["Maintenance", "Inactive"].includes(newStatus);
+
+    if (isChangingToUnavailable) {
+      const bookingResult = await pool.request()
+        .input("roomId", sql.Int, roomId)
+        .query(`
+          SELECT TOP 1
+            booking_id,
+            booking_date,
+            status
+          FROM Bookings
+          WHERE room_id = @roomId
+            AND booking_date >= CAST(GETDATE() AS DATE)
+            AND status IN ('Pending', 'Approved')
+          ORDER BY booking_date ASC, start_time ASC
+        `);
+
+      if (bookingResult.recordset.length > 0) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "ບໍ່ສາມາດປ່ຽນສະຖານະຫ້ອງໄດ້ ເນື່ອງຈາກຍັງມີລາຍການຈອງ Pending ຫຼື Approved ໃນມື້ນີ້ ຫຼື ວັນອະນາຄົດ ກະລຸນາຈັດການລາຍການຈອງກ່ອນ",
+          booking: bookingResult.recordset[0]
+        });
+      }
+    }
+
     // ອັບເດດຂໍ້ມູນຫ້ອງປະຊຸມ
     await pool.request()
       .input("roomId", sql.Int, roomId)
@@ -220,7 +258,7 @@ exports.updateRoom = async (req, res) => {
       .input("location", sql.NVarChar(255), location || null)
       .input("description", sql.NVarChar(sql.MAX), description || null)
       .input("equipment", sql.NVarChar(sql.MAX), equipment || null)
-      .input("status", sql.VarChar(30), status || "Available")
+      .input("status", sql.VarChar(30), newStatus)
       .query(`
         UPDATE Rooms
         SET
@@ -248,6 +286,7 @@ exports.updateRoom = async (req, res) => {
     });
   }
 };
+
 // ຟັງຊັນລຶບຫ້ອງປະຊຸມ
 exports.deleteRoom = async (req, res) => {
   try {

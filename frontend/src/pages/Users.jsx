@@ -184,9 +184,10 @@ function Users() {
           department: "",
         });
 
-        setSuccessMessage(
-          isLao ? "ເພີ່ມຜູ້ໃຊ້ສຳເລັດແລ້ວ" : "User added successfully",
-        );
+        setSuccessModal({
+          open: true,
+          message: isLao ? "ເພີ່ມຜູ້ໃຊ້ສຳເລັດແລ້ວ" : "User added successfully",
+        });
 
         await fetchUsers();
       } else {
@@ -428,23 +429,26 @@ function Users() {
           />
         </div>
 
-        <select
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-        >
-          <option value="All">{isLao ? "ທຸກສິດ" : "All Roles"}</option>
-          <option value="Admin">Admin</option>
-          <option value="User">User</option>
-        </select>
+        <div className="users-toolbar-actions">
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+          >
+            <option value="All">{isLao ? "ທຸກສິດ" : "All Roles"}</option>
+            <option value="Admin">Admin</option>
+            <option value="User">User</option>
+          </select>
 
-        <button
-          className="users-refresh-btn"
-          type="button"
-          onClick={fetchUsers}
-          title={isLao ? "ໂຫຼດໃໝ່" : "Refresh"}
-        >
-          <RefreshCw size={18} />
-        </button>
+          <button
+            className="users-refresh-btn"
+            type="button"
+            onClick={fetchUsers}
+            title={isLao ? "ໂຫຼດໃໝ່" : "Refresh"}
+            disabled={loading}
+          >
+            <RefreshCw size={18} />
+          </button>
+        </div>
       </div>
 
       {error && <div className="users-error">{error}</div>}
